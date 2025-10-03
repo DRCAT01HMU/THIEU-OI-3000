@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Y Khoa - Thiểu Ối</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f7ff;
+            color: #1e293b;
+            position: relative;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 8vw;
+            font-weight: 700;
+            color: rgba(0, 99, 178, 0.05);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+        }
+        .quiz-container {
+            position: relative;
+            z-index: 1;
+        }
+        .question-card {
+            border-top: 4px solid #0ea5e9;
+        }
+        .quiz-option input[type="radio"]:checked + label {
+            border-color: #0ea5e9;
+            background-color: #e0f2fe;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.3);
+        }
+        .correct-answer {
+            background-color: #d1fae5 !important;
+            border-color: #a7f3d0 !important;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2 !important;
+            border-color: #fecaca !important;
+            color: #991b1b;
+        }
+        .correct-indicator::after {
+            content: '✔ Đáp án đúng';
+            color: #065f46;
+            font-weight: 600;
+            margin-left: 12px;
+            font-size: 0.875rem;
+        }
+        .user-choice-indicator::before {
+            content: 'Bạn chọn ❯ ';
+            color: #991b1b;
+            font-weight: 600;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-circle {
+            transition: stroke-dashoffset 1s ease-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="quiz-container min-h-screen p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+        <header class="w-full max-w-4xl mb-8 text-center fade-in">
+            <h1 class="text-3xl sm:text-4xl font-bold text-sky-700 flex items-center justify-center gap-3">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-500"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9.5 9.5 5 5"></path><path d="m14.5 9.5-5 5"></path></svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-slate-600 mt-2">Bài trắc nghiệm kiến thức về: <span class="font-semibold text-sky-600">Thiểu Ối</span></p>
+        </header>
+
+        <main id="quiz-main" class="w-full max-w-4xl">
+            <div id="quiz-form" class="space-y-6">
+                <!-- Questions will be injected here by JavaScript -->
+            </div>
+
+            <div id="results-container" class="hidden w-full mt-8">
+                <div class="bg-white p-6 rounded-xl shadow-2xl border border-gray-200 fade-in">
+                    <h2 class="text-2xl font-bold text-center text-sky-800">Kết quả bài làm</h2>
+                    <div class="flex justify-center items-center my-6">
+                        <div class="relative w-40 h-40">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <!-- Background circle -->
+                                <circle class="text-gray-200" stroke-width="10" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                                <!-- Progress circle -->
+                                <circle id="progress-circle" class="text-sky-500 progress-circle" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                            </svg>
+                            <div id="score-text" class="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center text-sky-800">
+                                <span id="score-value" class="text-3xl font-bold"></span>
+                                <span class="text-sm">Điểm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="score-summary" class="text-center text-xl font-semibold my-4 text-slate-700"></p>
+                    <div class="flex justify-center gap-4">
+                         <button id="retry-button" class="bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-all duration-300 shadow-lg transform hover:scale-105">
+                            Làm lại
+                        </button>
+                    </div>
+                </div>
+                <div id="review-container" class="mt-8 space-y-6">
+                    <!-- Review questions will be injected here -->
+                </div>
+            </div>
+            
+            <div id="submit-button-container" class="mt-8 text-center">
+                <button id="submit-button" class="bg-gradient-to-r from-blue-600 to-sky-600 text-white font-bold py-3 px-10 rounded-lg hover:opacity-90 transition-all duration-300 shadow-xl text-lg transform hover:scale-105">
+                    Nộp bài
+                </button>
+            </div>
+        </main>
+        
+        <footer class="w-full max-w-4xl mt-12 pt-6 border-t border-slate-300 text-center">
+            <p class="text-sm text-slate-500 font-bold">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = [
+                 { question: "Thai đủ tháng, chẩn đoán thiểu ối khi thể tích nước ối:", options: ["Dưới 2000ml.", "Dưới 1000ml.", "Dưới 500ml.", "Dưới 250ml."], answer: "Dưới 500ml.", explanation: "Thiểu ối (Oligohydramnios) ở thai đủ tháng được định nghĩa khi thể tích nước ối ít hơn 500ml, hoặc chỉ số ối (AFI) trên siêu âm nhỏ hơn 5cm." },
+                { question: "Biến chứng của tình trạng thiểu ối trong thai kỳ là:", options: ["Thiểu sản gan.", "Thiểu sản đường tiêu hóa.", "Thiểu sản thận .", "Thiểu sản phổi ."], answer: "Thiểu sản phổi .", explanation: "Nước ối đóng vai trò quan trọng trong sự phát triển của phổi thai nhi. Thiểu ối kéo dài làm hạn chế không gian và áp lực cần thiết cho phổi nở ra, dẫn đến thiểu sản phổi." },
+                { question: "Nguyên nhân của thiểu ối là:", options: ["Bất sản thận.", "Teo thực quản.", "Đa thai.", "Bất đồng nhóm máu giữa mẹ và con."], answer: "Bất sản thận.", explanation: "Từ tuần 16, thận của thai nhi là nguồn sản xuất nước ối chính. Bất kỳ bất thường nào của hệ tiết niệu, như bất sản thận (không có thận), sẽ dẫn đến việc không sản xuất được nước tiểu và gây ra thiểu ối nặng." },
+                { question: "Biến chứng của tình trạng thiểu ối, chon câu sai:", options: ["Hội chứng chèn ép rốn.", "Biến dạng về hình thái thai nhi.", "Thai suy dinh dưỡng trong tử cung.", "Rau bong non."], answer: "Rau bong non.", explanation: "Rau bong non là một biến chứng sản khoa cấp tính, không phải là hậu quả trực tiếp của tình trạng thiểu ối mạn tính. Các biến chứng của thiểu ối thường liên quan đến chèn ép cơ học và suy dinh dưỡng." },
+                { question: "Từ tuần thứ 37 đến tuần thứ 41 của thai kỳ, thông thường thể tích nước ối giảm:", options: ["10%", "20%", "30%", "40%", "Không giảm"], answer: "10%", explanation: "Thể tích nước ối đạt đỉnh vào khoảng tuần 34-36 và sau đó giảm dần một cách tự nhiên. Từ tuần 37 đến 41, lượng nước ối giảm khoảng 10% mỗi tuần." },
+                { question: "Thiếu ối được chẩn đoán khi siêu âm chỉ số nước ối AFI:", options: ["< 3cm", "<5 cm", "< 7 cm", "< 9 cm", "< 10 cm"], answer: "<5 cm", explanation: "Chỉ số ối (AFI - Amniotic Fluid Index) là một phương pháp bán định lượng phổ biến để đánh giá lượng nước ối. AFI < 5cm là tiêu chuẩn chẩn đoán thiểu ối trên siêu âm." },
+                { question: "Các bất thường cơ quan của thai thường xảy ra trong thiểu ối là, chọn câu sai:", options: ["Bất thường hệ thần kinh", "Bất thường hệ tiêu hoá", "Bất thường hệ hô hấp", "Bất thường hệ tiết niệu", "Bất thường hệ sinh dục"], answer: "Bất thường hệ sinh dục", explanation: "Thiểu ối chủ yếu liên quan đến các bất thường của hệ tiết niệu (nguồn sản xuất ối) và các hậu quả như thiểu sản phổi. Bất thường hệ sinh dục không phải là hậu quả hay nguyên nhân trực tiếp thường gặp." },
+                { question: "Trong bệnh lý thiểu ối, tiên lượng xấu nhất cho thai nếu xẩy ra trong thai kỳ vào thời điểm:", options: ["Giai đoạn sớm", "Giai đoạn muộn", "Thai quá ngày sinh", "Giai đoạn tiền chuyển dạ"], answer: "Giai đoạn sớm", explanation: "Thiểu ối xảy ra càng sớm trong thai kỳ (đặc biệt là tam cá nguyệt thứ hai) thì tiên lượng càng xấu, vì nó ảnh hưởng đến giai đoạn phát triển quan trọng của các cơ quan, đặc biệt là phổi." },
+                { question: "Nguy cơ trực tiếp gây suy thai trong thiểu ối:", options: ["Do bị chèn ép hộp sọ", "Do bị chèn ép dây rau", "Do bị chèn ép bánh rau", "Do bị chèn ép vùng ngực - bụng"], answer: "Do bị chèn ép dây rau", explanation: "Khi lượng nước ối ít, dây rốn không còn được đệm và bảo vệ tốt, dễ bị chèn ép giữa thai nhi và thành tử cung, gây giảm lưu lượng máu và oxy đến thai, dẫn đến suy thai." },
+                { question: "Nguyên nhân không gây thiểu ối:", options: ["Thai vô sọ.", "Teo niệu quản bẩm sinh.", "Hội chứng Turner.", "Bất đồng nhóm máu giữa mẹ và thai."], answer: "Bất đồng nhóm máu giữa mẹ và thai.", explanation: "Bất đồng nhóm máu mẹ con (Rh) thường gây ra đa ối do tình trạng thiếu máu, suy tim của thai, chứ không phải thiểu ối." },
+                { question: "Bình thường lượng nước ối khoảng: 380-800ml", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Lượng nước ối thay đổi theo tuổi thai, nhưng trong khoảng tham chiếu bình thường, con số 380-800ml là hợp lý cho giai đoạn giữa thai kỳ." },
+                { question: "Khi thai già tháng, thể tích nước ối giảm đi rất nhanh", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Khi thai già tháng (quá ngày dự sinh), chức năng của bánh rau suy giảm, làm giảm tưới máu thận của thai và giảm sản xuất nước tiểu, dẫn đến thể tích nước ối giảm nhanh." },
+                { question: "Chẩn đoán sớm nhất của thiểu ối có thể vào thời điểm:", options: ["Tháng thứ ba của thai kỳ", "Tháng thứ năm của thai kỳ", "Tháng thứ bảy của thai kỳ.", "Tháng thứ chín của thai kỳ."], answer: "Tháng thứ năm của thai kỳ", explanation: "Chẩn đoán thiểu ối có thể thực hiện sớm nhất vào khoảng tháng thứ 5 (sau 18-20 tuần), khi thận của thai nhi đã trở thành nguồn sản xuất nước ối chính." },
+                { question: "Khi phát hiện thiểu ối vào quí hai của thai kỳ, thăm dò cần thực hiện ngay là:", options: ["Nhiễm sắc thể đồ.", "Định lượng α - fetoprotein", "Khảo sát cấu trúc âm học của thận.", "Triple test"], answer: "Khảo sát cấu trúc âm học của thận.", explanation: "Vì nguyên nhân phổ biến nhất của thiểu ối trong quý hai là bất thường hệ tiết niệu của thai, việc khảo sát kỹ cấu trúc thận và bàng quang trên siêu âm là bước cần thiết đầu tiên." },
+                { question: "Chọn câu sai về thiểu ối:", options: ["Thiểu ối khi thể tích nước ối dưới 250ml.", "Cơ chế chính gây thiểu ối là tình trạng bất thường của hệ niệu thai nhi.", "Siêu âm là phương pháp bán định lượng giúp chẩn đoán lượng nước ối.", "Sụt giảm thể tích khối tế bào nhu mô phổi gây thiểu ối.", "Cần chấm dứt thai kỳ khi Natri trong nước tiểu thai dưới 80mEq/l."], answer: "Cần chấm dứt thai kỳ khi Natri trong nước tiểu thai dưới 80mEq/l.", explanation: "Đây là câu sai. Việc đánh giá chức năng thận của thai có thể được thực hiện, nhưng không có chỉ định chấm dứt thai kỳ cứng nhắc dựa trên một ngưỡng natri cụ thể như vậy." },
+                { question: "Sau khi phát hiện thiểu ối không nên thực hiện:", options: ["Siêu âm tìm bất thường về hình thái của thai nhi.", "Xét nghiệm khác để phát hiện thai chậm tăng trưởng trong tử cung.", "Loại trừ khả năng có một tình trạng ối vỡ non.", "Làm nhiễm sắc thể đồ.", "Cấy dịch âm đạo tìm vi khuẩn gây bệnh"], answer: "Cấy dịch âm đạo tìm vi khuẩn gây bệnh", explanation: "Cấy dịch âm đạo để tìm vi khuẩn không phải là một xét nghiệm ưu tiên hàng đầu khi phát hiện thiểu ối, trừ khi có nghi ngờ vỡ ối non và nguy cơ nhiễm trùng." },
+                { question: "Vai trò nào sau đây của nước ối là KHÔNG đúng:", options: ["Bảo vệ và giúp thai nhi điều hoà thân nhiệt", "Trao đổi nước, điện giải, hormon mẹ và thai", "Giúp thai nhi hô hấp", "Khi chuyển dạ, nước ối giúp xoá mở cổ tử cung", "Giúp cho thai nhi bình chỉnh ngôi thai"], answer: "Giúp thai nhi hô hấp", explanation: "Thai nhi không hô hấp bằng phổi qua nước ối. Phổi thực hiện các 'cử động thở' trong nước ối để phát triển, nhưng trao đổi khí thực sự diễn ra qua bánh rau." },
+                { question: "Đặc điểm nào sau đây của thiểu ối là không đúng:", options: ["Khoảng 30% thiểu ối là chưa rõ nguyên nhân", "Thiểu ối chỉ xảy ra trong chuyển dạ.", "Thiểu ối trong thai già tháng có tiên lượng tốt hơn", "Thiểu ối có nguy cơ gây suy thai", "Thiểu ối ít khi xảy ra trong giai đoạn sớm của thai kỳ"], answer: "Thiểu ối chỉ xảy ra trong chuyển dạ.", explanation: "Đây là phát biểu không đúng. Thiểu ối có thể xảy ra ở bất kỳ giai đoạn nào của thai kỳ, từ tam cá nguyệt thứ hai cho đến lúc chuyển dạ." },
+                { question: "Thiểu ối gây thiểu sản phổi do các nguyên nhân, chọn câu đúng nhất:", options: ["Do lồng ngực bị chèn ép làm giảm cử động của phổi", "Giảm các cử động thở của thai nhi", "Phổi thai kém phát triển", "A, B, đúng", "A, B, và C đều đúng"], answer: "A, B, đúng", explanation: "Thiểu ối gây thiểu sản phổi do hai cơ chế chính: chèn ép cơ học lên lồng ngực làm hạn chế không gian phát triển, và giảm lượng dịch trong phổi làm giảm các cử động thở của thai." },
+                { question: "Nguyên nhân nào KHÔNG gây thiểu ối thực sự trong giai đoạn cuối của thai kỳ:", options: ["Vỡ màng ối", "Thai già tháng", "Thai chậm phát triển trong tử cung", "Dị dạng đường tiết niệu của thai"], answer: "Vỡ màng ối", explanation: "Vỡ màng ối gây ra tình trạng mất nước ối, nhưng nó không phải là nguyên nhân 'thực sự' (intrinsic) do rối loạn sản xuất nước ối từ thai nhi hay bánh rau." },
+                { question: "Khi thiểu ối, nước ối thường có mầu sắc:", options: ["Trắng đục", "Xanh sẫm", "Xanh vàng", "B, C đúng", "A, B, C đúng"], answer: "B, C đúng", explanation: "Khi thiểu ối, nước ối thường cô đặc và có thể lẫn phân su do thai bị suy. Điều này làm cho nước ối có màu xanh sẫm hoặc xanh vàng." },
+                { question: "Chọn cách xử trí đúng với thai > 36 tuần không dị dạng mà có tình trạng cạn ối:", options: ["Bấm ối gây chuyển dạ", "Chờ đợi khi đủ tháng > 38 tuần gây chuyển dạ", "Chỉ định đẻ chỉ huy bằng truyền dịch + Oxytocin", "Mổ lấy thai"], answer: "Mổ lấy thai", explanation: "Tình trạng cạn ối (AFI rất thấp) ở thai đủ tháng là một dấu hiệu nguy cơ suy thai cao trong chuyển dạ do chèn ép dây rốn. Do đó, mổ lấy thai chủ động thường là lựa chọn an toàn nhất." },
+                { question: "Khi thai 41 tuần, gọi là thiểu ối khi sau mỗi tuần chỉ số ối giảm:", options: ["15 %.", "20 %.", "25 %.", "30 %."], answer: "25 %.", explanation: "Khi thai quá ngày (≥ 41 tuần), chức năng bánh rau suy giảm nhanh chóng, dẫn đến tốc độ giảm thể tích nước ối cũng nhanh hơn, khoảng 25% mỗi tuần." },
+                { question: "Chẩn đoán thiểu ối khi thai đủ tháng hướng xử trí đúng là:", options: ["Đình chỉ thai nghén ngay.", "Mổ lấy thai ngay.", "Truyền dịch đề cải thiện tình trạng thiếu ối.", "Dựa vào chỉ số ối để quyết định xử trí."], answer: "Dựa vào chỉ số ối để quyết định xử trí.", explanation: "Hướng xử trí phụ thuộc vào nhiều yếu tố, trong đó mức độ thiểu ối (qua chỉ số ối) và tình trạng sức khỏe của thai (qua monitoring) là quan trọng nhất để quyết định." },
+                { question: "Thiểu ối hầu như không gây biến chứng gì cho mẹ trong thai kỳ", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Thiểu ối chủ yếu gây ra các biến chứng cho thai nhi. Nó hiếm khi gây ra biến chứng trực tiếp và nghiêm trọng cho người mẹ trong thai kỳ." },
+                { question: "Thái độ xử trí một trường hợp thiểu ối tuỳ thuộc vào tình trạng thai: bất thường nhiểm sắc thể, tuổi thai, sự phát triển thai", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Đúng. Thái độ xử trí luôn phải được cá thể hóa, dựa trên nguyên nhân, tuổi thai, mức độ nghiêm trọng và quan trọng nhất là sức khỏe tổng thể của thai nhi." },
+                { question: "Xử trí không cần thiết khi phát hiện thiểu ối vào tháng thứ 7 của thai kỳ là:", options: ["Tìm một bệnh lý của mẹ .", "Theo dõi tim thai bằng monitoring sản khoa .", "Stress test thử sức chịu đựng của thai với chuyển dạ.", "Doppler động mạch rốn", "Siêu âm thường xuyên theo dõi lượng nước ối."], answer: "Stress test thử sức chịu đựng của thai với chuyển dạ.", explanation: "Stress test (nghiệm pháp đè) là nguy hiểm khi có thiểu ối, vì cơn co có thể làm trầm trọng thêm tình trạng chèn ép dây rốn và gây suy thai cấp." },
+                { question: "Thiểu ối không trực tiếp gây biến chứng nào sau đây:", options: ["Chuyển dạ khó khăn", "Dễ gây suy thai", "Tăng tỷ lệ tử vong chu sinh", "Tăng tỷ lệ mổ lấy thai", "Chảy máu sau đẻ"], answer: "Chảy máu sau đẻ", explanation: "Chảy máu sau đẻ thường liên quan đến đờ tử cung, sót rau, hoặc chấn thương đường sinh dục. Thiểu ối không phải là một yếu tố nguy cơ trực tiếp gây ra biến chứng này." },
+                { question: "Tình trạng thiểu ối trong chuyển dạ, có thể làm:", options: ["Tăng chỉ định mổ lấy thai", "Tăng huyết áp", "Tăng lượng máu mất sau đẻ", "Tăng chỉ định đẻ chỉ huy bằng truyền dịch + Oxytocin"], answer: "Tăng chỉ định mổ lấy thai", explanation: "Trong chuyển dạ, thiểu ối làm tăng nguy cơ suy thai do chèn ép dây rốn khi có cơn co. Điều này thường dẫn đến chỉ định mổ lấy thai cấp cứu, làm tăng tỷ lệ mổ lấy thai." },
+                { question: "Một sản phụ có thai 37 tuần siêu âm chỉ số ối 35 mm, hướng xử trí đúng nhất là:", options: ["Theo dõi tiếp.", "Đình chỉ thai nghén.", "Mổ lấy thai.", "Truyền dịch nhằm cải thiện tình trạng ối."], answer: "Đình chỉ thai nghén.", explanation: "Chỉ số ối 35mm (AFI = 3.5 cm) ở thai 37 tuần là thiểu ối nặng. Ở tuổi thai đã trưởng thành, nguy cơ cho thai nếu tiếp tục trong tử cung là rất cao, do đó chỉ định đình chỉ thai nghén là hợp lý nhất." }
+            ];
+
+            const quizForm = document.getElementById('quiz-form');
+            const submitButtonContainer = document.getElementById('submit-button-container');
+            const submitButton = document.getElementById('submit-button');
+            const resultsContainer = document.getElementById('results-container');
+            const scoreSummaryElement = document.getElementById('score-summary');
+            const scoreValueElement = document.getElementById('score-value');
+            const progressCircle = document.getElementById('progress-circle');
+            const reviewContainer = document.getElementById('review-container');
+            const retryButton = document.getElementById('retry-button');
+
+            let shuffledQuestions = [];
+            const radius = progressCircle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+            progressCircle.style.strokeDashoffset = circumference;
+
+            function shuffleArray(array) {
+                return [...array].sort(() => Math.random() - 0.5);
+            }
+
+            function loadQuiz() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                shuffledQuestions = shuffleArray(quizData);
+                quizForm.innerHTML = '';
+                resultsContainer.classList.add('hidden');
+                submitButtonContainer.classList.remove('hidden');
+                reviewContainer.innerHTML = '';
+
+                shuffledQuestions.forEach((q, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'bg-white p-5 rounded-xl shadow-lg border-gray-200 fade-in question-card';
+                    questionElement.style.animationDelay = `${index * 50}ms`;
+
+                    const questionTitle = `<p class="text-lg font-semibold mb-4 text-slate-800">Câu ${index + 1}: ${q.question}</p>`;
+                    
+                    const options = q.options.map((option, i) => `
+                        <div class="quiz-option">
+                            <input type="radio" id="q${index}_o${i}" name="q${index}" value="${option}" class="hidden">
+                            <label for="q${index}_o${i}" class="block w-full p-3.5 mb-2 border-2 border-gray-300 rounded-lg cursor-pointer hover:bg-sky-50 hover:border-sky-400 transition-all duration-200 text-slate-700">
+                                ${option}
+                            </label>
+                        </div>
+                    `).join('');
+
+                    questionElement.innerHTML = questionTitle + `<div class="space-y-2">${options}</div>`;
+                    quizForm.appendChild(questionElement);
+                });
+            }
+
+            function submitQuiz() {
+                let score = 0;
+                const userAnswers = [];
+                
+                shuffledQuestions.forEach((q, index) => {
+                    const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                    const userAnswer = selectedOption ? selectedOption.value : null;
+                    userAnswers.push(userAnswer);
+
+                    if (userAnswer === q.answer) {
+                        score++;
+                    }
+                });
+
+                showResults(score, userAnswers);
+                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function showResults(score, userAnswers) {
+                const percentage = (score / shuffledQuestions.length) * 100;
+                const offset = circumference - (percentage / 100) * circumference;
+                progressCircle.style.strokeDashoffset = offset;
+
+                scoreValueElement.textContent = `${Math.round(percentage)}%`;
+                scoreSummaryElement.innerHTML = `Bạn đã trả lời đúng <span class="text-green-600 font-bold">${score}</span> trên <span class="text-blue-600 font-bold">${shuffledQuestions.length}</span> câu`;
+                
+                resultsContainer.classList.remove('hidden');
+                submitButtonContainer.classList.add('hidden');
+                reviewContainer.innerHTML = '';
+
+                shuffledQuestions.forEach((q, index) => {
+                    const userAnswer = userAnswers[index];
+                    const reviewElement = document.createElement('div');
+                    reviewElement.className = 'bg-white p-5 rounded-xl shadow-lg border-gray-200 fade-in question-card';
+                    reviewElement.style.animationDelay = `${index * 50}ms`;
+
+                    const questionTitle = `<p class="text-lg font-semibold mb-4 text-slate-800">Câu ${index + 1}: ${q.question}</p>`;
+                    
+                    const optionsReview = q.options.map(option => {
+                        let labelClass = 'block w-full p-3.5 mb-2 border-2 rounded-lg';
+                        if (option === q.answer) {
+                            labelClass += ' correct-answer correct-indicator';
+                        } else if (option === userAnswer) {
+                            labelClass += ' incorrect-answer user-choice-indicator';
+                        } else {
+                            labelClass += ' border-gray-300 bg-gray-50';
+                        }
+                        return `<div class="${labelClass}">${option}</div>`;
+                    }).join('');
+
+                    const explanationText = q.explanation ? `<div class="mt-4 pt-4 border-t border-gray-200 text-sm text-slate-700"><p class="font-semibold text-sky-800">💡 Giải thích:</p><p class="mt-1">${q.explanation}</p></div>` : '';
+                    
+                    reviewElement.innerHTML = questionTitle + `<div class="space-y-2">${optionsReview}</div>` + explanationText;
+                    reviewContainer.appendChild(reviewElement);
+                });
+            }
+
+            submitButton.addEventListener('click', submitQuiz);
+            retryButton.addEventListener('click', loadQuiz);
+
+            loadQuiz();
+        });
+    </script>
+</body>
+</html>
+
